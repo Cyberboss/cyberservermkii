@@ -171,9 +171,9 @@ in {
       use-cloudflare-proxy = true;
       auto-update-interval = "5m";
       rml-mod-sources = [
-        # rml-stressless-headless
+        rml-stressless-headless
         rml-headless-tweaks
-        # rml-fastsync
+        rml-fastsync
         rml-joinverifier-whitelist
       ];
       additional-restart-triggers = secrets.credentials.restartTriggers;
