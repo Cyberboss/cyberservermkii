@@ -14,6 +14,7 @@
     ./nix.nix
     ./resonite.nix
     ./samba.nix
+    ./ssh.nix
     ./store-verify.nix
   ];
 

@@ -1,4 +1,4 @@
-{
+{ config, ... }: {
   systemd.services.nix-store-verify = {
     description = "Verify and repair Nix store contents";
     serviceConfig = {

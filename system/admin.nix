@@ -1,4 +1,4 @@
-{ globals, ... }:
+{ lib, pkgs, globals, config, ... }:
 let
   update-script-aggregator = selector:
     builtins.filter (x: x != null) (builtins.attrValues
