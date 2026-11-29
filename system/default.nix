@@ -96,6 +96,7 @@ in {
     ./motd.nix
     ./resonite.nix
     ./samba.nix
+    ./store-verify.nix
   ];
 
   backups.system-configuration = {
