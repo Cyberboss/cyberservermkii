@@ -120,9 +120,9 @@ let
     '';
 in {
   imports = [
-    ./modules/secrets
-    ./modules/update-dependencies.nix
-    ./modules/wan.nix
+    ../modules/secrets
+    ../modules/update-dependencies.nix
+    ../modules/wan.nix
 
     inputs.resonite-headless.nixosModules.default
     inputs.resonite-dominion.nixosModules.default

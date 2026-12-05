@@ -19,11 +19,11 @@ let
   group-name = "forgejo-runner-local-group";
 in {
   imports = [
-    ./modules/backups
-    ./modules/cloudflared.nix
-    ./modules/docker.nix
-    ./modules/postgres.nix
-    ./modules/secrets
+    ../modules/backups
+    ../modules/cloudflared.nix
+    ../modules/docker.nix
+    ../modules/postgres.nix
+    ../modules/secrets
 
     inputs.gitea-mirror.nixosModules.default
   ];

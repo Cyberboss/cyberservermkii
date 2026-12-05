@@ -9,7 +9,7 @@ let
   non-immich-media-paths =
     map (subdir: "${root}/${subdir}") non-immich-media-locations;
 in {
-  imports = [ ../modules/backups ./immich.nix ./jellyfin.nix ./kavita.nix ];
+  imports = [ ../../modules/backups ./immich.nix ./jellyfin.nix ./kavita.nix ];
 
   backups.media = {
     restore-services = [ ];

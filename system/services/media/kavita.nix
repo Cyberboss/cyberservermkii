@@ -3,8 +3,11 @@ let
   service-name = "kavita";
   cfg = config.services.kavita;
 in {
-  imports =
-    [ ../modules/cloudflared.nix ../modules/backups ../modules/secrets ];
+  imports = [
+    ../../modules/cloudflared.nix
+    ../../modules/backups
+    ../../modules/secrets
+  ];
 
   secrets.kavita.owner = service-name;
   users.users.${service-name}.extraGroups = [ globals.media-group ];

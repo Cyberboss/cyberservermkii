@@ -1,21 +1,12 @@
 { globals, ... }: {
   imports = [
-    ./state-version.nix
-
     ./users
-    ./media
+    ./services
 
     ./admin.nix
-    ./bluesky.nix
-    ./croc.nix
-    ./forgejo.nix
-    ./keys.nix
     ./motd.nix
     ./nix.nix
-    ./resonite.nix
-    ./samba.nix
-    ./ssh.nix
-    ./store-verify.nix
+    ./state-version.nix
   ];
 
   boot.loader = {
