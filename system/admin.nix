@@ -47,7 +47,19 @@ let
     trap '${lib.getExe update-post-script}' EXIT
 
     nix flake update --flake ${globals.flake-path}
-    nixos-rebuild switch
+
+    nixos-rebuild build
+
+    unit="nixos-rebuild-$(date +%s)"
+
+    systemd-run --unit="$unit" nixos-rebuild switch
+
+    journalctl -u "$unit" -f -n all | \
+      sed -u -E "/$unit\.service: (Deactivated successfully|Failed with result)/q" || \
+      [[ ''${PIPESTATUS[0]} -eq 141 ]]
+
+    exit_code=$(systemctl show -p ExecMainStatus --value "$unit")
+    [[ "''${exit_code:-1}" -eq 0 ]]
 
     cp ${globals.flake-path}/flake.lock "${globals.flake-lock-backup-path}/flake.$(${pkgs.coreutils}/bin/date --iso-8601=seconds).lock"
   '';
