@@ -1,13 +1,12 @@
 { backup-restore-configuration }:
 let
   media-root = "/media";
-  backup-restore-safety-key =
-    (import backup-restore-configuration).backup-restore-safety-key;
+  backup-restore-safety-key = (import backup-restore-configuration).backup-restore-safety-key;
   ## CONTEXT DEPENDENT
   hostName = "cyberservermkii";
-in {
-  hostName =
-    if backup-restore-safety-key then "${hostName}-BACKUPRESTORE" else hostName;
+in
+{
+  hostName = if backup-restore-safety-key then "${hostName}-BACKUPRESTORE" else hostName;
   tld = "dextraspace.net";
   subnet-16 = "192.168";
   backup-restore-subnet-16 = "172.27";

@@ -1,14 +1,22 @@
-{ lib, pkgs, config, globals, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  globals,
+  ...
+}:
 let
   backup-location = config.services.postgresqlBackup.location;
-  delete-postgres-backups = lib.getExe
-    (pkgs.writeShellScriptBin "delete-postgres-backup.sh" ''
+  delete-postgres-backups = lib.getExe (
+    pkgs.writeShellScriptBin "delete-postgres-backup.sh" ''
       set -euxo pipefail
 
       shopt -s dotglob
       rm -rf ${config.services.postgresqlBackup.location}/*
-    '');
-in {
+    ''
+  );
+in
+{
   imports = [ ./backups ];
 
   services = {
@@ -31,27 +39,29 @@ in {
     };
   };
 
-  networking.firewall.allowedTCPPorts =
-    [ config.services.postgresql.settings.port ];
+  networking.firewall.allowedTCPPorts = [ config.services.postgresql.settings.port ];
 
   systemd.services.postgresqlBackup.startAt = lib.mkForce [ ];
 
   backups.postgresql = {
     restore-services = [ ];
-    restore-script = lib.getExe
-      (pkgs.writeShellScriptBin "restore-postgres.sh" ''
+    restore-script = lib.getExe (
+      pkgs.writeShellScriptBin "restore-postgres.sh" ''
         set -euxo pipefail
 
         sudo -u postgres psql -f /var/backup/postgresql/all.sql
         ${delete-postgres-backups}
-      '');
-    pre = lib.getExe (pkgs.writeShellScriptBin "backup-postgres.sh" ''
-      set -euxo pipefail
+      ''
+    );
+    pre = lib.getExe (
+      pkgs.writeShellScriptBin "backup-postgres.sh" ''
+        set -euxo pipefail
 
-      ${delete-postgres-backups}
+        ${delete-postgres-backups}
 
-      systemctl start postgresqlBackup
-    '');
+        systemctl start postgresqlBackup
+      ''
+    );
     paths = [ backup-location ];
     post = delete-postgres-backups;
   };

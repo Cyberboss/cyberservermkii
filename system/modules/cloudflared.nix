@@ -1,4 +1,11 @@
-{ age-file, config, pkgs, lib, globals, ... }:
+{
+  age-file,
+  config,
+  pkgs,
+  lib,
+  globals,
+  ...
+}:
 let
   jsonFormat = pkgs.formats.json { };
 
@@ -13,15 +20,17 @@ let
   configure-service-name = "configure-cloudflared";
   state-directory = "/var/lib/${configure-service-name}/current";
   state-file = "${state-directory}/${
-      builtins.hashString "sha256" (builtins.toJSON {
+    builtins.hashString "sha256" (
+      builtins.toJSON {
         cloudflared-conf = config.services.cloudflared.tunnels;
         cloudflared-secrets = config.secrets.cloudflared;
-      })
-    }.flag";
+      }
+    )
+  }.flag";
 
   cloudflared-uid = 989;
-  run-configure = lib.getExe
-    (pkgs.writeShellScriptBin "configure-cloudflared.sh" ''
+  run-configure = lib.getExe (
+    pkgs.writeShellScriptBin "configure-cloudflared.sh" ''
       set -euxo pipefail
 
       if [ "$EUID" -ne 0 ]; then
@@ -32,51 +41,58 @@ let
       rm -rf ${state-directory}
 
       export TUNNEL_ORIGIN_CERT=${cert-path}
-      ${builtins.concatStringsSep "\n" (map (published-route: ''
-        ${
-          lib.getExe config.services.cloudflared.package
-        } tunnel route dns ${config.networking.hostName} ${published-route}
-      '') (lib.attrNames cfg.tunnels.primary-tunnel.ingress))}
+      ${builtins.concatStringsSep "\n" (
+        map (published-route: ''
+          ${lib.getExe config.services.cloudflared.package} tunnel route dns ${config.networking.hostName} ${published-route}
+        '') (lib.attrNames cfg.tunnels.primary-tunnel.ingress)
+      )}
 
       mkdir -p ${state-directory}
       touch ${state-file}
-    '');
+    ''
+  );
   all-subdomains = lib.attrNames config.cloudflared;
-  all-ports = lib.unique
-    (map (subdomain: config.cloudflared.${subdomain}.port) all-subdomains);
-in {
+  all-ports = lib.unique (map (subdomain: config.cloudflared.${subdomain}.port) all-subdomains);
+in
+{
   options.cloudflared = lib.mkOption {
     description = ''
       Cloudflared tunnel specifications. The service name will be what's used for the subdomain.
     '';
-    type = lib.types.attrsOf (lib.types.submodule ({ name, ... }: {
-      options = {
-        port = lib.mkOption {
-          type = lib.types.port;
-          description = ''
-            Local port for the internal service.
-          '';
-        };
-      };
-    }));
+    type = lib.types.attrsOf (
+      lib.types.submodule (
+        { name, ... }: {
+          options = {
+            port = lib.mkOption {
+              type = lib.types.port;
+              description = ''
+                Local port for the internal service.
+              '';
+            };
+          };
+        }
+      )
+    );
 
     example.some-service.port = 1234;
   };
 
-  imports = [ ./secrets ./backups ];
+  imports = [
+    ./secrets
+    ./backups
+  ];
 
   config = {
-    assertions = [{
-      assertion = builtins.length all-subdomains == builtins.length all-ports;
-      message =
-        "Mismatch in specified cloudflared subdomains and ports! Please verify: ${
-          (builtins.toJSON config.cloudflared)
-        }";
-    }];
+    assertions = [
+      {
+        assertion = builtins.length all-subdomains == builtins.length all-ports;
+        message = "Mismatch in specified cloudflared subdomains and ports! Please verify: ${(builtins.toJSON config.cloudflared)}";
+      }
+    ];
 
-    backups.cloudflared.restore-services =
-      lib.mkIf (!globals.backup-restore-safety-key)
-      [ service-name ]; # Mainly for convienience of testing (dupe tunnels)
+    backups.cloudflared.restore-services = lib.mkIf (!globals.backup-restore-safety-key) [
+      service-name # Mainly for convienience of testing (dupe tunnels)
+    ];
 
     services.cloudflared = {
       enable = !globals.backup-restore-safety-key;
@@ -84,11 +100,12 @@ in {
       tunnels.primary-tunnel = {
         credentialsFile = secrets.tunnel.path;
         default = "http_status:404";
-        ingress = builtins.listToAttrs (map (subdomain: {
-          name = "${subdomain}.${globals.tld}";
-          value =
-            "http://localhost:${toString config.cloudflared.${subdomain}.port}";
-        }) all-subdomains);
+        ingress = builtins.listToAttrs (
+          map (subdomain: {
+            name = "${subdomain}.${globals.tld}";
+            value = "http://localhost:${toString config.cloudflared.${subdomain}.port}";
+          }) all-subdomains
+        );
       };
     };
 
@@ -142,10 +159,7 @@ in {
           ct state established,related accept
 
           # Allow ONLY specific local ports on loopback
-          oifname "lo" tcp dport { ${
-            builtins.concatStringsSep ", "
-            (map builtins.toString all-ports)
-          } } accept
+          oifname "lo" tcp dport { ${builtins.concatStringsSep ", " (map builtins.toString all-ports)} } accept
 
           # Block all other loopback/LAN traffic (e.g. SSH, databases, other local apps)
           ip daddr { 127.0.0.0/8, ${globals.subnet-16}.0.0/16 } drop

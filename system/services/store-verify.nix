@@ -3,8 +3,7 @@
     description = "Verify and repair Nix store contents";
     serviceConfig = {
       Type = "oneshot";
-      ExecStart =
-        "${config.nix.package}/bin/nix-store --verify --check-contents --repair";
+      ExecStart = "${config.nix.package}/bin/nix-store --verify --check-contents --repair";
       IOSchedulingClass = "idle";
     };
   };

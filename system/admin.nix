@@ -1,9 +1,16 @@
-{ lib, pkgs, globals, config, ... }:
+{
+  lib,
+  pkgs,
+  globals,
+  config,
+  ...
+}:
 let
-  update-script-aggregator = selector:
-    builtins.filter (x: x != null) (builtins.attrValues
-      (lib.mapAttrs (name: value: (selector value))
-        config.update-dependencies));
+  update-script-aggregator =
+    selector:
+    builtins.filter (x: x != null) (
+      builtins.attrValues (lib.mapAttrs (name: value: (selector value)) config.update-dependencies)
+    );
   all-pre-update-scripts = update-script-aggregator (x: x.pre);
   all-post-update-scripts = update-script-aggregator (x: x.post);
 
@@ -92,19 +99,28 @@ let
     rm -rf /run/log/journal/*
     systemctl restart systemd-journald
   '';
-in {
-  imports = [ ./modules/backups ./modules/update-dependencies.nix ];
+in
+{
+  imports = [
+    ./modules/backups
+    ./modules/update-dependencies.nix
+  ];
 
   backups.system-configuration = {
     restore-services = [ ];
-    paths = [ globals.flake-lock-backup-path globals.host-key-path ];
+    paths = [
+      globals.flake-lock-backup-path
+      globals.host-key-path
+    ];
   };
 
-  environment.systemPackages =
-    [ build-script update-script secrets-leak-script ];
+  environment.systemPackages = [
+    build-script
+    update-script
+    secrets-leak-script
+  ];
 
-  systemd.tmpfiles.settings."flake.lock-backups".${globals.flake-lock-backup-path}.d.mode =
-    "0700";
+  systemd.tmpfiles.settings."flake.lock-backups".${globals.flake-lock-backup-path}.d.mode = "0700";
 
   services.logrotate.settings."${globals.flake-lock-backup-path}/*.lock" = {
     frequency = "monthly";

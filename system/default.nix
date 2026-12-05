@@ -30,7 +30,11 @@
   services.logrotate = {
     enable = true;
     settings.var-log-recursive = {
-      files = [ "/var/log/*.log" "/var/log/*/*.log" "/var/log/*/*/*.log" ];
+      files = [
+        "/var/log/*.log"
+        "/var/log/*/*.log"
+        "/var/log/*/*/*.log"
+      ];
       frequency = "monthly";
       rotate = 1;
       missingok = true;

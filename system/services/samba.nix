@@ -1,10 +1,16 @@
-{ config, lib, globals, ... }:
+{
+  config,
+  lib,
+  globals,
+  ...
+}:
 let
   samba-root = "/home/${usergroup}/data";
   shares-root = "${samba-root}/shares";
   private-share = "${shares-root}/private";
   usergroup = "samba";
-in {
+in
+{
   imports = [ ../modules/backups ];
 
   users = {

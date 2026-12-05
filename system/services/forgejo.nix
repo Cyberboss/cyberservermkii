@@ -1,4 +1,11 @@
-{ config, pkgs, globals, lib, inputs, ... }:
+{
+  config,
+  pkgs,
+  globals,
+  lib,
+  inputs,
+  ...
+}:
 let
   subdomain = "git";
   mirror-subdomain = "git-mirror";
@@ -8,16 +15,19 @@ let
   local-service-port = config.services.forgejo.settings.server.HTTP_PORT;
   local-mirror-port = config.services.gitea-mirror.port;
   mirror-enabled = config.services.gitea-mirror.enable;
-  delete-forgejo-backups = lib.getExe
-    (pkgs.writeShellScriptBin "delete-forgejo-backup.sh" ''
-      set -euxo pipefail
-
-      shopt -s dotglob
-      rm -rf ${backup-location}/*
-    '');
+  delete-forgejo-backups = lib.getExe (
+    pkgs.writeShellScriptBin "delete-forgejo-backup.sh" ''
+      
+            set -euxo pipefail
+      
+            shopt -s dotglob
+            rm -rf ${backup-location}/*
+    ''
+  );
 
   group-name = "forgejo-runner-local-group";
-in {
+in
+{
   imports = [
     ../modules/backups
     ../modules/cloudflared.nix
@@ -77,8 +87,7 @@ in {
         server.connections.local = {
           uuid = "54adcce0-98c4-44e0-b419-a8356415b48c";
           url = local-service-url;
-          token_url =
-            "file://${config.secrets.forgejo-runner.runnerToken.path}";
+          token_url = "file://${config.secrets.forgejo-runner.runnerToken.path}";
         };
         runner.labels = [ "ubuntu-latest:docker://node:18-bullseye" ];
       };
@@ -102,8 +111,7 @@ in {
         serviceConfig.SupplementaryGroups = group-name;
         restartTriggers = config.secrets.forgejo-runner.restartTriggers;
       };
-      gitea-mirror.restartTriggers =
-        config.secrets.gitea-mirror.restartTriggers;
+      gitea-mirror.restartTriggers = config.secrets.gitea-mirror.restartTriggers;
     };
     timers.forgejo-dump.wantedBy = lib.mkForce [ ];
   };
@@ -111,34 +119,41 @@ in {
   backups = {
     forgejo = {
       restore-services = [ "forgejo" ];
-      pre = lib.getExe (pkgs.writeShellScriptBin "backup-forgejo.sh" ''
-        set -euxo pipefail
-
-        ${delete-forgejo-backups}
-
-        systemctl start forgejo-dump
-        ${
-          lib.getExe pkgs.gnutar
-        } -xf ${backup-location}/forgejo.dmp.tar -C ${backup-location}
-        rm ${backup-location}/forgejo.dmp.tar
-        rm ${backup-location}/forgejo-db.sql
-      '');
+      pre = lib.getExe (
+        pkgs.writeShellScriptBin "backup-forgejo.sh" ''
+          
+                  set -euxo pipefail
+          
+                  ${delete-forgejo-backups}
+          
+                  systemctl start forgejo-dump
+                  ${lib.getExe pkgs.gnutar} -xf ${backup-location}/forgejo.dmp.tar -C ${backup-location}
+                  rm ${backup-location}/forgejo.dmp.tar
+                  rm ${backup-location}/forgejo-db.sql
+        ''
+      );
       paths = [ backup-location ];
       post = delete-forgejo-backups;
     };
     gitea-mirror = lib.mkIf mirror-enabled {
       restore-services = [ "gitea-mirror" ];
-      pre = lib.getExe (pkgs.writeShellScriptBin "stop-gitea-mirror.sh" ''
-        set -euxo pipefail
-
-        systemctl stop gitea-mirror
-      '');
+      pre = lib.getExe (
+        pkgs.writeShellScriptBin "stop-gitea-mirror.sh" ''
+          
+                  set -euxo pipefail
+          
+                  systemctl stop gitea-mirror
+        ''
+      );
       paths = [ config.services.gitea-mirror.dataDir ];
-      post = lib.getExe (pkgs.writeShellScriptBin "start-gitea-mirror.sh" ''
-        set -euxo pipefail
-
-        systemctl start gitea-mirror
-      '');
+      post = lib.getExe (
+        pkgs.writeShellScriptBin "start-gitea-mirror.sh" ''
+          
+                  set -euxo pipefail
+          
+                  systemctl start gitea-mirror
+        ''
+      );
     };
   };
 }

@@ -1,13 +1,27 @@
-{ lib, pkgs, globals, config, ... }:
+{
+  lib,
+  pkgs,
+  globals,
+  config,
+  ...
+}:
 let
   secrets = config.secrets.nix;
 
-  base-experimental-features = [ "nix-command" "flakes" ];
-in {
+  base-experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
+in
+{
   nixpkgs.overlays = lib.mkIf globals.use-lix [
     (final: prev: {
       inherit (prev.lixPackageSets.stable)
-        nixpkgs-review nix-eval-jobs nix-fast-build colmena;
+        nixpkgs-review
+        nix-eval-jobs
+        nix-fast-build
+        colmena
+        ;
     })
   ];
 
@@ -22,10 +36,11 @@ in {
     settings = {
       keep-outputs = true;
       keep-derivations = true;
-      experimental-features = if globals.use-lix then
-        base-experimental-features
-      else
-        base-experimental-features ++ [ "ca-derivations" ];
+      experimental-features =
+        if globals.use-lix then
+          base-experimental-features
+        else
+          base-experimental-features ++ [ "ca-derivations" ];
     };
     extraOptions = ''
       !include ${secrets.github_token_include.path}

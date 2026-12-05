@@ -9,7 +9,10 @@ let
   rcon-port = 23791;
 in
 {
-  imports = [ ../modules/backups ];
+  imports = [
+    ../modules/backups
+    ../modules/secrets
+  ];
 
   environment.systemPackages = [ pkgs.factorio-headless ];
   nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) [ "factorio-headless" ];

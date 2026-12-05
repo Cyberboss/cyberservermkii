@@ -1,4 +1,11 @@
-{ pkgs, lib, inputs, config, globals, ... }:
+{
+  pkgs,
+  lib,
+  inputs,
+  config,
+  globals,
+  ...
+}:
 let
   secrets = config.secrets.resonite;
   dotnet_10 = pkgs.dotnetCorePackages.dotnet_10;
@@ -56,69 +63,82 @@ let
 
   away-kick-minutes = 15;
 
-  generate-rml-config = name: values:
+  generate-rml-config =
+    name: values:
     "${
       pkgs.runCommand "copy-${name}-config-json" { } ''
         
-                mkdir -p $out/etc
-                cp ${
-                  jsonFormat.generate "${name}.json" {
-                    version = "1.0.0";
-                    values = values;
-                  }
-                } $out/etc/${name}.json
+        
+                        mkdir -p $out/etc
+                        cp ${
+                          jsonFormat.generate "${name}.json" {
+                            version = "1.0.0";
+                            values = values;
+                          }
+                        } $out/etc/${name}.json
       ''
     }/etc/${name}.json";
 
-  joinverifier-whitelist-config =
-    generate-rml-config "CustomJoinVerifierWhitelist" {
-      Enabled = true;
-      "Whitelist User IDs" = [ DominionsUserId ];
-    };
+  joinverifier-whitelist-config = generate-rml-config "CustomJoinVerifierWhitelist" {
+    Enabled = true;
+    "Whitelist User IDs" = [ DominionsUserId ];
+  };
 
   tweaks-config = generate-rml-config "HeadlessTweaks" {
     DiscordLinkToSession = false;
-    PermissionLevels = { "${DominionsUserId}" = "Owner"; };
+    PermissionLevels = {
+      "${DominionsUserId}" = "Owner";
+    };
     WorldScopedPermissions = {
-      U-The-Honeybee = { "${DominionsFlatNoRtf}" = "Moderator"; };
-      U-Charizmare = { "${DominionsFlatNoRtf}" = "Moderator"; };
-      U-hartofstone = { "${DominionsFlatNoRtf}" = "Moderator"; };
-      U-Cloud-Jumper = { OutCast = "Moderator"; };
+      U-The-Honeybee = {
+        "${DominionsFlatNoRtf}" = "Moderator";
+      };
+      U-Charizmare = {
+        "${DominionsFlatNoRtf}" = "Moderator";
+      };
+      U-hartofstone = {
+        "${DominionsFlatNoRtf}" = "Moderator";
+      };
+      U-Cloud-Jumper = {
+        OutCast = "Moderator";
+      };
       # Seyfert
-      U-1iHTvyAEdSi = { OutCast = "Moderator"; };
+      U-1iHTvyAEdSi = {
+        OutCast = "Moderator";
+      };
     };
     DisableInteractivePrompt = true;
   };
 
   stressless-config = generate-rml-config "StresslessHeadless" { };
 
-  update-reason-file-path =
-    config.services.resonite-dominion.update-reason-file-path;
-  pre-system-update-script =
-    pkgs.writeShellScriptBin "resonite-pre-system-update-script.sh" ''
-      
-            set -uxo pipefail
-      
-            echo "Operating System Update" > "${update-reason-file-path}" 2>/dev/null || true
-    '';
-  post-system-update-script =
-    pkgs.writeShellScriptBin "resonite-post-system-update-script.sh" ''
-      
-            set -euxo pipefail
-      
-            rm -f "${update-reason-file-path}"
-    '';
-  resonite-ip-update-watch-script =
-    pkgs.writeShellScriptBin "resonite-ip-update-watch-script.sh" ''
-      
-            set -uxo pipefail
-      
-            if [ ! -f "${update-reason-file-path}" ]; then
-              echo "IP Address Reassigned" > "${update-reason-file-path}"
-              chmod 666 "${update-reason-file-path}"
-            fi
-    '';
-in {
+  update-reason-file-path = config.services.resonite-dominion.update-reason-file-path;
+  pre-system-update-script = pkgs.writeShellScriptBin "resonite-pre-system-update-script.sh" ''
+    
+    
+                set -uxo pipefail
+    
+                echo "Operating System Update" > "${update-reason-file-path}" 2>/dev/null || true
+  '';
+  post-system-update-script = pkgs.writeShellScriptBin "resonite-post-system-update-script.sh" ''
+    
+    
+                set -euxo pipefail
+    
+                rm -f "${update-reason-file-path}"
+  '';
+  resonite-ip-update-watch-script = pkgs.writeShellScriptBin "resonite-ip-update-watch-script.sh" ''
+    
+    
+                set -uxo pipefail
+    
+                if [ ! -f "${update-reason-file-path}" ]; then
+                  echo "IP Address Reassigned" > "${update-reason-file-path}"
+                  chmod 666 "${update-reason-file-path}"
+                fi
+  '';
+in
+{
   imports = [
     ../modules/secrets
     ../modules/update-dependencies.nix
@@ -133,8 +153,9 @@ in {
     post = lib.getExe post-system-update-script;
   };
 
-  secrets.resonite.owner = lib.mkIf (!globals.backup-restore-safety-key)
-    config.services.resonite-headless.username;
+  secrets.resonite.owner = lib.mkIf (
+    !globals.backup-restore-safety-key
+  ) config.services.resonite-headless.username;
 
   systemd.services = {
     resonite-headless.serviceConfig = {
@@ -142,8 +163,7 @@ in {
       requires = [ "update-wan-ip.service" ];
     };
     resonite-ip-update-watch = {
-      description =
-        "Watches ${config.wan-ip-file}.service to generate a 'IP Address Reassigned' update reason";
+      description = "Watches ${config.wan-ip-file}.service to generate a 'IP Address Reassigned' update reason";
       serviceConfig = {
         Type = "oneshot";
         ExecStart = lib.getExe resonite-ip-update-watch-script;
@@ -155,8 +175,11 @@ in {
     };
   };
 
-  networking.firewall.allowedUDPPorts =
-    [ quic-port-dominions-flat quic-port-outcast quic-port-backrooms ];
+  networking.firewall.allowedUDPPorts = [
+    quic-port-dominions-flat
+    quic-port-outcast
+    quic-port-backrooms
+  ];
   services = {
     resonite-dominion = {
       enable = true;
@@ -164,8 +187,7 @@ in {
     };
     resonite-headless = {
       harmony-override = pkgs.fetchurl {
-        url =
-          "https://github.com/resonite-modding-group/ResoniteModLoader/releases/download/5.0.4/0Harmony.dll";
+        url = "https://github.com/resonite-modding-group/ResoniteModLoader/releases/download/5.0.4/0Harmony.dll";
         hash = "sha256-AwFJASOBjweE382XeH+2K3/VsZkAVZRLmIJpWXN5Kmg=";
       };
       enable = !globals.backup-restore-safety-key;
@@ -182,8 +204,11 @@ in {
         rml-joinverifier-whitelist
       ];
       additional-restart-triggers = secrets.credentials.restartTriggers;
-      rml-configs =
-        [ tweaks-config stressless-config joinverifier-whitelist-config ];
+      rml-configs = [
+        tweaks-config
+        stressless-config
+        joinverifier-whitelist-config
+      ];
       credentials-file = secrets.credentials.path;
       config-json = {
         allowedUrlHosts = [ "ws://localhost:24444" ];
@@ -213,8 +238,7 @@ in {
               "workshop"
               "quic"
             ];
-            loadWorldUrl =
-              "resrec:///G-1nmN4fjhq9g/R-01a11870-bb8f-74f6-ac13-42de846e83d6";
+            loadWorldUrl = "resrec:///G-1nmN4fjhq9g/R-01a11870-bb8f-74f6-ac13-42de846e83d6";
             defaultUserRoles = {
               Charizmare = "Admin";
               Chromata = "Builder";
@@ -249,13 +273,11 @@ in {
             sessionName = "OutCast";
             customSessionId = "U-1nPiX9NfQQ4:OutCast";
             accessLevel = "RegisteredUsers";
-            description =
-              "World by WispyWoo, Ported to Resonite by Seyfert & Cloud_Jumper, Headless provided by Dominion.";
+            description = "World by WispyWoo, Ported to Resonite by Seyfert & Cloud_Jumper, Headless provided by Dominion.";
             forcePorts.quic = quic-port-outcast;
             hideFromPublicListing = true;
             tags = [ "quic" ];
-            loadWorldUrl =
-              "resrec:///G-1nmN4fjhq9g/R-019f161a-6d7c-77a1-809a-fe40fcca0da9";
+            loadWorldUrl = "resrec:///G-1nmN4fjhq9g/R-019f161a-6d7c-77a1-809a-fe40fcca0da9";
             defaultUserRoles = {
               Dominion = "Admin";
               Seyfert = "Admin";

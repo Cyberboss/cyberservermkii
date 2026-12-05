@@ -1,8 +1,15 @@
-{ globals, config, lib, pkgs, ... }:
+{
+  globals,
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   service-name = "kavita";
   cfg = config.services.kavita;
-in {
+in
+{
   imports = [
     ../../modules/cloudflared.nix
     ../../modules/backups
@@ -18,23 +25,26 @@ in {
     credentials.token_key = config.secrets.kavita.token_key.path;
   };
 
-  systemd.services.kavita.restartTriggers =
-    config.secrets.kavita.restartTriggers;
+  systemd.services.kavita.restartTriggers = config.secrets.kavita.restartTriggers;
 
   cloudflared."${service-name}".port = cfg.settings.Port;
 
   backups."${service-name}" = {
     restore-services = [ service-name ];
-    pre = lib.getExe (pkgs.writeShellScriptBin "stop-kavita.sh" ''
-      set -euxo pipefail
+    pre = lib.getExe (
+      pkgs.writeShellScriptBin "stop-kavita.sh" ''
+        set -euxo pipefail
 
-      systemctl stop kavita
-    '');
+        systemctl stop kavita
+      ''
+    );
     paths = [ cfg.dataDir ];
-    post = lib.getExe (pkgs.writeShellScriptBin "start-kavita.sh" ''
-      set -euxo pipefail
+    post = lib.getExe (
+      pkgs.writeShellScriptBin "start-kavita.sh" ''
+        set -euxo pipefail
 
-      systemctl start kavita
-    '');
+        systemctl start kavita
+      ''
+    );
   };
 }

@@ -1,12 +1,20 @@
-{ config, globals, lib, pkgs, ... }:
+{
+  config,
+  globals,
+  lib,
+  pkgs,
+  ...
+}:
 let
   service-name = "immich";
-  upload-location = subdirectory:
-    "${config.services.${service-name}.mediaLocation}/${subdirectory}";
-  service-names =
-    [ "${service-name}-server" "${service-name}-machine-learning" ];
+  upload-location = subdirectory: "${config.services.${service-name}.mediaLocation}/${subdirectory}";
+  service-names = [
+    "${service-name}-server"
+    "${service-name}-machine-learning"
+  ];
   service-names-str = builtins.concatStringsSep " " service-names;
-in {
+in
+{
   imports = [
     ../../modules/cloudflared.nix
     ../../modules/backups
@@ -32,21 +40,25 @@ in {
 
   backups.immich = {
     restore-services = service-names;
-    pre = lib.getExe (pkgs.writeShellScriptBin "backup-jellyfin.sh" ''
-      set -euxo pipefail
+    pre = lib.getExe (
+      pkgs.writeShellScriptBin "backup-jellyfin.sh" ''
+        set -euxo pipefail
 
-      systemctl stop ${service-names-str}
-    '');
+        systemctl stop ${service-names-str}
+      ''
+    );
     paths = [
       # https://docs.immich.app/administration/backup-and-restore/#filesystem
       (upload-location "library")
       (upload-location "upload")
       (upload-location "profile")
     ];
-    post = lib.getExe (pkgs.writeShellScriptBin "backup-jellyfin.sh" ''
-      set -euxo pipefail
+    post = lib.getExe (
+      pkgs.writeShellScriptBin "backup-jellyfin.sh" ''
+        set -euxo pipefail
 
-      systemctl start ${service-names-str}
-    '');
+        systemctl start ${service-names-str}
+      ''
+    );
   };
 }
