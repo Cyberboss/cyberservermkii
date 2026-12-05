@@ -25,13 +25,13 @@ in {
 
   backups."${service-name}" = {
     restore-services = [ service-name ];
-    pre = lib.getExe (pkgs.writeShellScriptBin "backup-kavita.sh" ''
+    pre = lib.getExe (pkgs.writeShellScriptBin "stop-kavita.sh" ''
       set -euxo pipefail
 
       systemctl stop kavita
     '');
     paths = [ cfg.dataDir ];
-    post = lib.getExe (pkgs.writeShellScriptBin "backup-kavita.sh" ''
+    post = lib.getExe (pkgs.writeShellScriptBin "start-kavita.sh" ''
       set -euxo pipefail
 
       systemctl start kavita
