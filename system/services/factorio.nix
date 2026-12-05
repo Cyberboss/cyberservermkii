@@ -1,4 +1,4 @@
-{ pkgs, config, ... }: {
+{ pkgs, lib, globals, config, ... }: {
   imports = [ ../modules/backups.nix ];
 
   environment.systemPackages = [ pkgs.factorio-headless ];
