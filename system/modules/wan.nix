@@ -1,11 +1,15 @@
-{ pkgs, lib, config, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 let
   ip-file = config.wan-ip-file;
   get-ip = pkgs.writeShellScriptBin "get-wan-ip.sh" ''
     set -euxo pipefail
 
-    rm -rf ${ip-file}
-    ${lib.getExe pkgs.curl} -s https://icanhazip.com > ${ip-file}
+    ${lib.getExe pkgs.curl} -s https://icanhazip.com | ${lib.getExe' pkgs.coreutils "install"} -m 644 /dev/stdin ${ip-file}
   '';
   check-ip = pkgs.writeShellScriptBin "get-wan-ip.sh" ''
     set -euxo pipefail
@@ -18,7 +22,8 @@ let
       systemctl restart update-wan-ip
     fi
   '';
-in {
+in
+{
   options.wan-ip-file = lib.mkOption {
     description = "Path to the file that's updated to contain the WAN IP";
     type = lib.types.nonEmptyStr;
@@ -34,6 +39,7 @@ in {
           serviceConfig = {
             Type = "oneshot";
             ExecStart = lib.getExe get-ip;
+            DyanmicUser = true;
           };
         };
         check-wan-ip = {
@@ -44,6 +50,7 @@ in {
           serviceConfig = {
             Type = "oneshot";
             ExecStart = lib.getExe check-ip;
+            DyanmicUser = true;
           };
         };
       };
