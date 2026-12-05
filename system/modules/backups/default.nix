@@ -97,10 +97,11 @@ let
       mkdir -p ${backups-test-state-directory}
       touch ${backups-test-state-file}
     '');
-  restore-command = dry-run:
-    "${
+  restic-command = "${
       lib.getExe pkgs.restic
-    } restore --target / --password-file ${secrets.password.path} --repository-file ${secrets.repository.path} --ownership-by-name ${
+    } --password-file ${secrets.password.path} --repository-file ${secrets.repository.path}";
+  restore-command = dry-run:
+    "${restic-command} restore --target / --ownership-by-name ${
       if dry-run then "--dry-run" else "--verify"
     } latest";
   restore-script = pkgs.writeShellScriptBin
@@ -135,6 +136,24 @@ let
       read -p "Restoration complete. If this is a real restore, remove the safety key afterwards and rebuild the system. Press enter to reboot..."
 
       reboot
+    '';
+  restic-configured = pkgs.writeShellScriptBin
+    "restic"
+    ''
+      set -euxo pipefail
+
+      if [ "$EUID" -ne 0 ]; then
+          echo "Please run as root or with sudo."
+          exit 1
+      fi
+
+      set -a
+      set +x
+      source ${secrets.environment.path}
+      set -x
+      set +a
+
+      exec ${restic-command} "$@"
     '';
 in {
   options.backups = lib.mkOption {
@@ -201,7 +220,7 @@ in {
   imports = [ ../secrets ];
 
   config = {
-    environment.systemPackages = [ restore-script ];
+    environment.systemPackages = [ restore-script restic-configured ];
     users = {
       users.restic = {
         group = "restic";
