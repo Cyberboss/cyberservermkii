@@ -44,15 +44,16 @@ let
         done
 
         exit_code=0
-        for pid in "''${pids[@]}"; do
-            if ! wait "$pid"; then
-                exit_code=1
-            fi
+        for i in "''${!pids[@]}"; do
+          if ! wait "''${pids[$i]}"; then
+            echo "Script failed: ''${scripts[$i]}" >&2
+            exit_code=1
+          fi
         done
 
         if [ $exit_code -ne 0 ]; then
-            echo "One or more scripts failed."
-            exit 1
+          echo "One or more scripts failed." >&2
+          exit 1
         fi
       '')
     else
