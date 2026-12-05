@@ -1,5 +1,5 @@
 { pkgs, lib, globals, config, ... }: {
-  imports = [ ../modules/backups.nix ];
+  imports = [ ../modules/backups ];
 
   environment.systemPackages = [ pkgs.factorio-headless ];
   nixpkgs.config.allowUnfreePredicate = pkg:
@@ -21,8 +21,8 @@
 
       systemctl stop factorio
     '');
-    paths = "/var/lib/${config.services.factorio.stateDirName}";
-    pre = lib.getExe (pkgs.writeShellScriptBin "start-factorio.sh" ''
+    paths = [ "/var/lib/${config.services.factorio.stateDirName}" ];
+    post = lib.getExe (pkgs.writeShellScriptBin "start-factorio.sh" ''
       set -euxo pipefail
 
       systemctl start factorio
