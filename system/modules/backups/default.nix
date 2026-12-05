@@ -84,6 +84,8 @@ let
           exit 1
       fi
 
+      ${pkgs.util-linux}/bin/wall "Backups test running..."
+
       rm -rf ${backups-test-state-directory}
 
       trap '${post-script}' EXIT
