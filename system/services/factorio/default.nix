@@ -6,7 +6,7 @@
   ...
 }:
 let
-  enabled = !globals.backup-restore-safety-key && globals.system-previously-built;
+  enabled = false && !globals.backup-restore-safety-key && globals.system-previously-built;
   rcon-port = 23791;
   secrets = config.secrets.factorio;
 
