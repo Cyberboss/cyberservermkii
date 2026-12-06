@@ -74,8 +74,7 @@ let
             example = "service-account-user-name";
             default = "root";
             description = ''
-              
-                          User that will own the secrets file.
+              User that will own the secrets file.
             '';
           };
           group = lib.mkOption {
@@ -83,16 +82,14 @@ let
             example = "service-account-group-name";
             default = null;
             description = ''
-              
-                          Optional group of the secrets file.
+              Optional group of the secrets file.
             '';
           };
           restartTriggers = lib.mkOption {
             type = lib.types.listOf lib.types.anything;
             example = "<some random sha256 hash>";
             description = ''
-              
-                          (Read-only) Hash of the secrets and their owner/group for this directory that may be used to drive systemd restartTriggers.
+              (Read-only) Hash of the secrets and their owner/group for this directory that may be used to drive systemd restartTriggers.
             '';
           };
           "${secret-name}" = lib.mkOption {
@@ -102,23 +99,20 @@ let
                   type = lib.types.nonEmptyStr;
                   example = "/run/secrets/${secret-directory}/${secret-name}";
                   description = ''
-                    
-                                      (Read-only) The runtime path that the ${secret-directory}/${secret-name} secret may be accessed at
+                    (Read-only) The runtime path that the ${secret-directory}/${secret-name} secret may be accessed at
                   '';
                 };
                 neededForUsers = lib.mkOption {
                   type = lib.types.bool;
                   default = false;
                   description = ''
-                    
-                                      Maps to neededForUsers in sops-nix.
+                    Maps to neededForUsers in sops-nix.
                   '';
                 };
                 restartTriggers = lib.mkOption {
                   type = lib.types.listOf lib.types.nonEmptyStr;
                   description = ''
-                    
-                                      (Read-only) Single hash of this secret and its owner/group that may be used to drive systemd restartTriggers.
+                    (Read-only) Single hash of this secret and its owner/group that may be used to drive systemd restartTriggers.
                   '';
                 };
               };
@@ -127,8 +121,7 @@ let
               path = "/run/secrets/${secret-directory}/${secret-name}";
             };
             description = ''
-              
-                          Secret file registry for ${secret-directory}/${secret-name} secret may be accessed at
+              Secret file registry for ${secret-directory}/${secret-name} secret may be accessed at
             '';
           };
         };
@@ -139,8 +132,7 @@ let
       options = {
         "${secret-directory}" = lib.mkOption {
           description = ''
-            
-                      Secret directory registry for ${secret-directory}
+            Secret directory registry for ${secret-directory}
           '';
           type = lib.types.submodule (secrets-directory-submodule secret-directory);
         };
@@ -151,8 +143,7 @@ in
 {
   options.secrets = lib.mkOption {
     description = ''
-      
-            Secrets registry
+      Secrets registry
     '';
     type = lib.types.submodule (lib.foldl' lib.recursiveUpdate { } secrets-submodule);
   };
