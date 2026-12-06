@@ -55,7 +55,7 @@ let
 
     nix flake update --flake ${globals.flake-path}
 
-    nixos-rebuild build
+    ${build-command}
 
     unit="nixos-rebuild-$(date +%s)"
 
@@ -71,6 +71,8 @@ let
     cp ${globals.flake-path}/flake.lock "${globals.flake-lock-backup-path}/flake.$(${pkgs.coreutils}/bin/date --iso-8601=seconds).lock"
   '';
 
+  build-command = "nixos-rebuild build --override-input with-extra \"path:${globals.flake-path}\"";
+
   build-script = pkgs.writeShellScriptBin "build-system" ''
     set -euxo pipefail
 
@@ -80,7 +82,8 @@ let
     fi
 
     nix flake update --flake ${globals.flake-path}
-    nixos-rebuild build
+
+    ${build-command} --keep-going
   '';
 
   secrets-leak-script = pkgs.writeShellScriptBin "secrets-leak" ''
