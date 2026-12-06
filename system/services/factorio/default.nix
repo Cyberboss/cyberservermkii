@@ -51,8 +51,8 @@ let
 in
 {
   imports = [
-    ../modules/backups
-    ../modules/secrets
+    ../../modules/backups
+    ../../modules/secrets
   ];
 
   nix.settings.extra-sandbox-paths = [
