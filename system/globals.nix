@@ -1,4 +1,4 @@
-{ backup-restore-configuration, local-extra }:
+{ backup-restore-configuration }:
 let
   media-root = "/media";
   backup-restore-safety-key = (import backup-restore-configuration).backup-restore-safety-key;
@@ -11,8 +11,6 @@ in
   subnet-16 = "192.168";
   backup-restore-subnet-16 = "172.27";
   ## END CONTEXT DEPENDENT
-
-  system-previously-built = builtins.readFileType "${local-extra}" == "regular";
 
   backup-restore-safety-key = backup-restore-safety-key;
 

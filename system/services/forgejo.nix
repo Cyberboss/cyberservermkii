@@ -17,11 +17,10 @@ let
   mirror-enabled = config.services.gitea-mirror.enable;
   delete-forgejo-backups = lib.getExe (
     pkgs.writeShellScriptBin "delete-forgejo-backup.sh" ''
-      
-            set -euxo pipefail
-      
-            shopt -s dotglob
-            rm -rf ${backup-location}/*
+      set -euxo pipefail
+
+      shopt -s dotglob
+      rm -rf ${backup-location}/*
     ''
   );
 
@@ -121,15 +120,14 @@ in
       restore-services = [ "forgejo" ];
       pre = lib.getExe (
         pkgs.writeShellScriptBin "backup-forgejo.sh" ''
-          
-                  set -euxo pipefail
-          
-                  ${delete-forgejo-backups}
-          
-                  systemctl start forgejo-dump
-                  ${lib.getExe pkgs.gnutar} -xf ${backup-location}/forgejo.dmp.tar -C ${backup-location}
-                  rm ${backup-location}/forgejo.dmp.tar
-                  rm ${backup-location}/forgejo-db.sql
+          set -euxo pipefail
+
+          ${delete-forgejo-backups}
+
+          systemctl start forgejo-dump
+          ${lib.getExe pkgs.gnutar} -xf ${backup-location}/forgejo.dmp.tar -C ${backup-location}
+          rm ${backup-location}/forgejo.dmp.tar
+          rm ${backup-location}/forgejo-db.sql
         ''
       );
       paths = [ backup-location ];
@@ -139,19 +137,17 @@ in
       restore-services = [ "gitea-mirror" ];
       pre = lib.getExe (
         pkgs.writeShellScriptBin "stop-gitea-mirror.sh" ''
-          
-                  set -euxo pipefail
-          
-                  systemctl stop gitea-mirror
+          set -euxo pipefail
+
+          systemctl stop gitea-mirror
         ''
       );
       paths = [ config.services.gitea-mirror.dataDir ];
       post = lib.getExe (
         pkgs.writeShellScriptBin "start-gitea-mirror.sh" ''
-          
-                  set -euxo pipefail
-          
-                  systemctl start gitea-mirror
+          set -euxo pipefail
+
+          systemctl start gitea-mirror
         ''
       );
     };

@@ -11,16 +11,11 @@
       url = "github:Cyberboss/gitea-mirror/DominionFixes"; # Unpin me after https://github.com/RayLabsHQ/gitea-mirror/pull/350 is merged
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    local-extra = {
-      url = "path:./system";
-      flake = false;
-    };
   };
   outputs =
     inputs@{
       self,
       nixpkgs,
-      local-extra,
       ...
     }:
     {
@@ -29,7 +24,7 @@
         let
           globals = (
             import ./system/globals.nix {
-              inherit backup-restore-configuration local-extra;
+              inherit backup-restore-configuration;
             }
           );
         in

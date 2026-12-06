@@ -20,6 +20,7 @@ let
   all-restore-services = lib.lists.uniqueStrings (
     lib.lists.flatten (builtins.attrValues (lib.mapAttrs (name: value: value.restore-services) cfg))
   );
+  all-restore-services-suffixed = map (service-name: "${service-name}.service") all-restore-services;
   all-restore-scripts = script-aggregator (x: x.restore-script);
   to-env-file = (
     file-name: attrset:
@@ -294,22 +295,28 @@ in
       extraOptions = [ "--compression=max" ];
     };
 
-    systemd.services.${test-backups-service-name} = lib.mkIf (!globals.backup-restore-safety-key) {
-      description = "Backups test service. Runs backup pre and post actions without performing the restic operations.";
-      unitConfig.ConditionPathExists = "!${backups-test-state-file}";
+    systemd.services = {
+      restic-backups-primary.after = all-restore-services-suffixed;
+      "${test-backups-service-name}" = lib.mkIf (!globals.backup-restore-safety-key) {
+        description = "Backups test service. Runs backup pre and post actions without performing the restic operations.";
+        unitConfig.ConditionPathExists = "!${backups-test-state-file}";
 
-      serviceConfig = {
-        Type = "oneshot";
-        RuntimeDirectory = test-backups-service-name;
-        StateDirectory = test-backups-service-name;
-        ExecStart = backups-test-script;
+        serviceConfig = {
+          Type = "oneshot";
+          RuntimeDirectory = test-backups-service-name;
+          StateDirectory = test-backups-service-name;
+          ExecStart = backups-test-script;
+        };
+        wantedBy = [
+          "multi-user.target"
+          "sysinit-reactivation.target"
+        ];
+        after = [
+          "sysinit-reactivation.target"
+        ]
+        ++ all-restore-services-suffixed;
+        before = [ "restic-backups-primary.service" ];
       };
-      wantedBy = [
-        "multi-user.target"
-        "sysinit-reactivation.target"
-      ];
-      after = [ "sysinit-reactivation.target" ];
-      before = [ "restic-backups-primary.service" ];
     };
   };
 }

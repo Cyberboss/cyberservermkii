@@ -55,11 +55,11 @@ let
 
     nix flake update --flake ${globals.flake-path}
 
-    ${build-command}
+    ${build-command ""}
 
     unit="nixos-rebuild-$(date +%s)"
 
-    systemd-run --unit="$unit" nixos-rebuild switch
+    systemd-run --unit="$unit" --setenv=PATH="$PATH" ${lib.getExe switch-script}
 
     journalctl -u "$unit" -f -n all | \
       sed -u -E "/$unit\.service: (Deactivated successfully|Failed with result)/q" || \
@@ -71,7 +71,27 @@ let
     cp ${globals.flake-path}/flake.lock "${globals.flake-lock-backup-path}/flake.$(${pkgs.coreutils}/bin/date --iso-8601=seconds).lock"
   '';
 
-  build-command = "nixos-rebuild build --override-input local-extra \"path:${globals.flake-path}\"";
+  switch-script = pkgs.writeShellScriptBin "system-switch.sh" ''
+    set -euxo pipefail
+
+    set -a
+    set +x
+    source ${config.secrets.nix.build-environment.path}
+    set -x
+    set +a
+
+    exec nixos-rebuild switch --impure
+  '';
+
+  build-command = extra-args: ''
+    set -a
+    set +x
+    source ${config.secrets.nix.build-environment.path}
+    set -x
+    set +a
+
+    nixos-rebuild build ${extra-args} --impure --show-trace
+  '';
 
   build-script = pkgs.writeShellScriptBin "build-system" ''
     set -euxo pipefail
@@ -83,7 +103,7 @@ let
 
     nix flake update --flake ${globals.flake-path}
 
-    ${build-command} --keep-going
+    ${build-command "--keep-going"}
   '';
 
   secrets-leak-script = pkgs.writeShellScriptBin "secrets-leak" ''
