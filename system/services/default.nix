@@ -4,6 +4,7 @@
     ./media
 
     ./bluesky.nix
+    ./croc.nix
     ./forgejo.nix
     ./public-keys.nix
     ./resonite.nix
