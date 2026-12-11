@@ -193,7 +193,7 @@ in
       enable = !globals.backup-restore-safety-key;
       quic-wan-ip-file = config.wan-ip-file;
       depotdownloader-env-file = secrets.depotdownloader.path;
-      enable-rml = true;
+      enable-rml = false;
       disable-ready-notify = false;
       use-cloudflare-proxy = true;
       auto-update-interval = "5m";
