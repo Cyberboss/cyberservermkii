@@ -65,6 +65,8 @@ in
     ];
   };
 
+  environment.systemPackages = [ package ];
+
   systemd.services.${service-name} = {
     description = "Ovumcy Cycle Tracker";
 
@@ -79,7 +81,7 @@ in
       DATABASE_URL = "postgres://${service-name}@/${service-name}?host=/run/postgresql";
       CALENDAR_FEED_FENCE_PATH = fence-file-path;
       TZ = config.time.timeZone;
-      REGISTRATION_MODE = "open";
+      REGISTRATION_MODE = "closed";
       SECRET_KEY_FILE = config.secrets.${service-name}.${credential-name}.path;
     };
 
