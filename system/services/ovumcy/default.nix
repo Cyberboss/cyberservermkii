@@ -21,7 +21,7 @@ let
     TRUST_PROXY_ENABLED = lib.boolToString true;
     PROXY_HEADER = "CF-Connecting-IP";
     TRUSTED_PROXIES = "127.0.0.1,::1";
-    DB_DRIVE = "postgres";
+    DB_DRIVER = "postgres";
     DATABASE_URL = "postgres://${service-name}@/${service-name}?host=/run/postgresql";
     CALENDAR_FEED_FENCE_PATH = fence-file-path;
     TZ = config.time.timeZone;
