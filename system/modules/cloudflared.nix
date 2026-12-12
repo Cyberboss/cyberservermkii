@@ -53,6 +53,8 @@ let
   );
   all-subdomains = lib.attrNames config.cloudflared;
   all-ports = lib.unique (map (subdomain: config.cloudflared.${subdomain}.port) all-subdomains);
+
+  nftable-ports = builtins.concatStringsSep ", " (map builtins.toString all-ports);
 in
 {
   options.cloudflared = lib.mkOption {
@@ -158,8 +160,18 @@ in
           # Allow established connections
           ct state established,related accept
 
+          # Allow ICMP/ICMPv6 (required for Path MTU Discovery & IPv6)
+          meta l4proto { icmp, icmpv6 } accept
+
+          # Allow local DNS resolution (e.g., systemd-resolved on 127.0.0.53)
+          ip daddr 127.0.0.0/8 udp dport 53 accept
+          ip daddr 127.0.0.0/8 tcp dport 53 accept
+          ip6 daddr ::1/128 udp dport 53 accept
+          ip6 daddr ::1/128 tcp dport 53 accept
+
           # Allow ONLY specific local ports on loopback
-          oifname "lo" tcp dport { ${builtins.concatStringsSep ", " (map builtins.toString all-ports)} } accept
+          ip daddr 127.0.0.0/8 tcp dport { ${nftable-ports} } accept
+          ip6 daddr ::1/128 tcp dport { ${nftable-ports} } accept
 
           # Block all other loopback/LAN traffic (e.g. SSH, databases, other local apps)
           ip daddr { 127.0.0.0/8, ${globals.subnet-16}.0.0/16 } drop
