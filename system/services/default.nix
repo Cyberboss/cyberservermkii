@@ -2,6 +2,7 @@
   imports = [
     ./factorio
     ./media
+    ./ovumcy
 
     ./bluesky.nix
     ./croc.nix

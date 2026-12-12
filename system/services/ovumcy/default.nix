@@ -1,0 +1,105 @@
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
+let
+  port = 34783;
+
+  package = pkgs.callPackage ./package.nix { };
+
+  service-name = "ovumcy";
+  state-directory = "/var/lib/${service-name}";
+  fence-file-path = "${state-directory}/calendar-feed.fence";
+  credential-name = "secret-key";
+in
+{
+  imports = [
+    ../../modules/backups
+    ../../modules/secrets
+
+    ../../modules/cloudflared.nix
+    ../../modules/postgres.nix
+  ];
+
+  cloudflared.${service-name}.port = port;
+
+  backups.ovumcy = {
+    restore-services = [ service-name ];
+    pre = lib.getExe (
+      pkgs.writeShellScriptBin "stop-${service-name}.sh" ''
+        set -euxo pipefail
+
+        systemctl stop ${service-name}
+      ''
+    );
+    paths = [ state-directory ];
+    exclude = [ fence-file-path ];
+    post = lib.getExe (
+      pkgs.writeShellScriptBin "start-${service-name}.sh" ''
+        set -euxo pipefail
+
+        systemctl start ${service-name}
+      ''
+    );
+  };
+
+  users = {
+    users.${service-name} = {
+      isSystemUser = true;
+      group = service-name;
+    };
+    groups.${service-name} = { };
+  };
+
+  secrets.${service-name}.owner = service-name;
+
+  services.postgresql = {
+    ensureDatabases = [ service-name ];
+    ensureUsers = [
+      {
+        name = service-name;
+        ensureDBOwnership = true;
+      }
+    ];
+  };
+
+  systemd.services.${service-name} = {
+    description = "Ovumcy Cycle Tracker";
+
+    environment = {
+      LISTEN_ADDRESS = "127.0.0.1";
+      PORT = toString port;
+      COOKIE_SECURE = lib.boolToString true;
+      DB_DRIVE = "postgres";
+      DATABASE_URL = "postgres://${service-name}@/${service-name}?host=/run/postgresql";
+      CALENDAR_FEED_FENCE_PATH = fence-file-path;
+      TZ = config.time.timeZone;
+      REGISTRATION_MODE = "open";
+      SECRET_KEY_FILE = config.secrets.${service-name}.${credential-name}.path;
+    };
+
+    serviceConfig = {
+      User = service-name;
+      Group = service-name;
+      StateDirectory = service-name;
+      StateDirectoryMode = "0750";
+      WorkingDirectory = state-directory;
+
+      ExecStart = lib.getExe package;
+
+      Restart = "on-failure";
+      RestartSec = "5s";
+
+      # Hardening
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateTmp = true;
+    };
+
+    after = [ "network.target" ];
+    wantedBy = [ "multi-user.target" ];
+  };
+}
