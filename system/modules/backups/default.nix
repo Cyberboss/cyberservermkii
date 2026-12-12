@@ -7,9 +7,13 @@
 }:
 let
   cfg = config.backups;
-  paths = lib.lists.uniqueStrings (
-    lib.lists.flatten (builtins.attrValues (lib.mapAttrs (name: value: value.paths) cfg))
-  );
+  unique-paths =
+    accessor:
+    lib.lists.uniqueStrings (
+      lib.lists.flatten (builtins.attrValues (lib.mapAttrs (name: value: (accessor value)) cfg))
+    );
+  paths = unique-paths (entry: entry.paths);
+  exclude = unique-paths (entry: entry.exclude);
   script-aggregator =
     selector:
     builtins.filter (x: x != null) (
@@ -214,6 +218,16 @@ in
               '';
               default = [ ];
             };
+            exclude = lib.mkOption {
+              type = lib.types.listOf lib.types.nonEmptyStr;
+              example = [
+                "/var/libs/do-not-backup.file"
+              ];
+              description = ''
+                Paths to exclude from backup.
+              '';
+              default = [ ];
+            };
             post = lib.mkOption {
               type = with lib.types; nullOr nonEmptyStr;
               default = null;
@@ -266,6 +280,7 @@ in
     services.restic.backups.primary = lib.mkIf (!globals.backup-restore-safety-key) {
       initialize = true;
       paths = paths;
+      exclude = exclude;
       package = pkgs.writeShellScriptBin "restic" ''
         set -euxo pipefail
 
