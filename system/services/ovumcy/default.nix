@@ -13,6 +13,7 @@ let
   state-directory = "/var/lib/${service-name}";
   fence-file-path = "${state-directory}/calendar-feed.fence";
   credential-name = "secret-key";
+  usergroup = service-name;
 
   environment = {
     LISTEN_ADDRESS = "127.0.0.1";
@@ -34,12 +35,14 @@ let
     paths = [ package ];
     nativeBuildInputs = [ pkgs.makeBinaryWrapper ];
     postBuild = ''
-      wrapProgram $out/bin/${service-name} \
-        ${lib.concatStringsSep " \\\n  " (
+      makeWrapper ${lib.getExe' pkgs.util-linux "runuser"} "$out/bin/${service-name}" ${
+        lib.concatStringsSep " \\\n    " (
           lib.mapAttrsToList (
-            k: v: "--set-default ${lib.escapeShellArg k} ${lib.escapeShellArg (toString v)}"
+            env-var-name: env-var-value:
+            "--set-default ${lib.escapeShellArg env-var-name} ${lib.escapeShellArg (builtins.toString env-var-value)}"
           ) environment
-        )}
+        )
+      } --add-flags "-u ${usergroup} -- ${lib.getExe package}"
     '';
   };
 in
@@ -75,14 +78,14 @@ in
   };
 
   users = {
-    users.${service-name} = {
+    users.${usergroup} = {
       isSystemUser = true;
-      group = service-name;
+      group = usergroup;
     };
-    groups.${service-name} = { };
+    groups.${usergroup} = { };
   };
 
-  secrets.${service-name}.owner = service-name;
+  secrets.${service-name}.owner = usergroup;
 
   services.postgresql = {
     ensureDatabases = [ service-name ];
@@ -102,12 +105,8 @@ in
     environment = environment;
 
     serviceConfig = {
-      User = service-name;
-      Group = service-name;
+      User = usergroup;
       StateDirectory = service-name;
-      StateDirectoryMode = "0750";
-      WorkingDirectory = state-directory;
-
       ExecStart = lib.getExe package;
 
       Restart = "on-failure";
