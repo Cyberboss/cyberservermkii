@@ -11,43 +11,22 @@ let
   dotnet_10 = pkgs.dotnetCorePackages.dotnet_10;
   rml-stressless-headless = {
     name = "StresslessHeadless";
-    src = pkgs.fetchFromCodeberg {
-      owner = "Raidriar";
-      repo = "StresslessHeadless";
-      rev = "2.2.1";
-      hash = "sha256-CWArSJLbkKEkmmZHVggqJtIxqsFeB0rd7V1SF8RGuoY=";
-    };
+    src = inputs.rml-stressless-headless-src;
     environment-statement = headless-path: "ResonitePath=${headless-path}/../";
     dotnet = dotnet_10;
   };
   rml-headless-tweaks = {
     name = "HeadlessTweaks";
-    src = pkgs.fetchFromGitHub {
-      owner = "Cyberboss";
-      repo = "HeadlessTweaks";
-      rev = "8393bd97d2a026f33d2198ebef36f9e10f642c92";
-      hash = "sha256-M8VB+9C6eec5K2gLyxKAlzycHhKtBBXpD9cBS86yBaU=";
-    };
+    src = inputs.rml-headless-tweaks-src;
   };
   rml-fastsync = {
     name = "FastSync";
-    src = pkgs.fetchFromForgejo {
-      domain = "codeberg.org";
-      owner = "Raidriar";
-      repo = "FastSync";
-      rev = "1.1.0";
-      hash = "sha256-677XO0AfvJqAdzlKuoWvduHVax+wPzprPRWFZ1xZF3Q=";
-    };
+    src = inputs.rml-fastsync-src;
     dotnet = dotnet_10;
   };
   rml-joinverifier-whitelist = {
     name = "CustomJoinVerifierWhitelist";
-    src = pkgs.fetchFromGitHub {
-      owner = "Cyberboss";
-      repo = "CustomJoinVerifierWhitelist";
-      rev = "v1.1.2";
-      hash = "sha256-+i1nZuHlK0yNzfXp/Q+HF26nBNwpb72X62DCnF67IPo=";
-    };
+    src = inputs.rml-joinverifier-whitelist;
   };
 
   quic-port-dominions-flat = 23845;

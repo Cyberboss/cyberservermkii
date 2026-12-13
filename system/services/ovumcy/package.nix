@@ -1,25 +1,22 @@
 {
   lib,
   pkgs,
+  src,
   ...
 }:
 
 let
-  version = "2.4.1";
-
-  src = pkgs.fetchFromGitHub {
-    owner = "ovumcy";
-    repo = "ovumcy-web";
-    rev = "v${version}";
-    hash = "sha256-2+ghLNIJi4xAsEXKwc4KA30x1R+cXOMXZY0jBXjUbZM=";
-  };
-
   frontend = pkgs.buildNpmPackage {
-    inherit version src;
+    inherit src;
 
+    name = "ovumcy-frontend";
     pname = "ovumcy-frontend";
 
-    npmDepsHash = "sha256-x3tbs4XaWt40kINlGQT2Oh9DNP6wylsshFStgalgNE4=";
+    npmDeps = pkgs.importNpmLock {
+      npmRoot = src;
+    };
+
+    npmConfigHook = pkgs.importNpmLock.npmConfigHook;
 
     installPhase = ''
       runHook preInstall
@@ -32,8 +29,9 @@ let
   };
 in
 pkgs.buildGoModule {
-  inherit version src;
+  inherit src;
 
+  name = "ovumcy";
   pname = "ovumcy";
 
   vendorHash = "sha256-RJorNvLuxKGJmnj81Pcg3pOshT8In5Q7FckeTC6eLWE=";

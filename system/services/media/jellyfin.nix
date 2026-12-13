@@ -1,5 +1,6 @@
 {
   lib,
+  inputs,
   config,
   globals,
   pkgs,
@@ -14,20 +15,16 @@ let
   seerr-service-name = "seerr";
   service-port = 8096;
   seerr-port = config.services.seerr.port;
+  jellyroller-src = inputs.jellyroller-src;
   jellyroller = lib.getExe (
     pkgs.rustPlatform.buildRustPackage rec {
       pname = "jellyroller";
       version = "1.2.1";
 
       meta.mainProgram = pname;
-      src = pkgs.fetchFromGitHub {
-        owner = "LSchallot";
-        repo = "JellyRoller";
-        rev = "v${version}";
-        hash = "sha256-nvM7qE7RajUCBmSo05pvVLkZ2RpLhGUuEGG4/Sht38A=";
-      };
+      src = jellyroller-src;
 
-      cargoHash = "sha256-KABhOiPWpLY/y5LfgFwk+vqBdwurrFRy+dVJ29DZzqU=";
+      cargoLock.lockFile = "${jellyroller-src}/Cargo.lock";
     }
   );
 

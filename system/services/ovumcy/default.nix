@@ -1,13 +1,14 @@
 {
   pkgs,
   lib,
+  inputs,
   config,
   ...
 }:
 let
   port = 34783;
 
-  package = pkgs.callPackage ./package.nix { };
+  package = pkgs.callPackage ./package.nix { src = inputs.ovumcy-web; };
 
   service-name = "ovumcy";
   state-directory = "/var/lib/${service-name}";
