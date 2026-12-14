@@ -2,6 +2,28 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
+    bun2nix = {
+      url = "github:nix-community/bun2nix";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        systems.follows = "systems";
+        flake-parts.follows = "flake-parts";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    flake-utils.url = "github:numtide/flake-utils";
+    gitea-mirror = {
+      url = "github:RayLabsHQ/gitea-mirror/cbb88a77304de1cc28359a2470a29c2a66652f1c"; # v3.84.1
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        bun2nix.follows = "bun2nix";
+        flake-utils.follows = "flake-utils";
+      };
+    };
     jellyroller-src = {
       url = "github:LSchallot/JellyRoller/60c111fb709689f2d27f07e474bbbdfa83708f68"; # v1.2.1
       flake = false;
@@ -32,8 +54,9 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    gitea-mirror = {
-      url = "github:Cyberboss/gitea-mirror/DominionFixes"; # Unpin me after https://github.com/RayLabsHQ/gitea-mirror/pull/350 is merged
+    systems.url = "github:nix-systems/triplet";
+    treefmt-nix = {
+      url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
