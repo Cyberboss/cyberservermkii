@@ -71,6 +71,13 @@ in
                 Local port for the internal service.
               '';
             };
+            fqdn = lib.mkOption {
+              type = lib.types.nonEmptyStr;
+              default = "${name}.${globals.tld}";
+              description = ''
+                (Read-only) FQDN of the service
+              '';
+            };
           };
         }
       )
@@ -103,10 +110,16 @@ in
         credentialsFile = secrets.tunnel.path;
         default = "http_status:404";
         ingress = builtins.listToAttrs (
-          map (subdomain: {
-            name = "${subdomain}.${globals.tld}";
-            value = "http://localhost:${toString config.cloudflared.${subdomain}.port}";
-          }) all-subdomains
+          map (
+            subdomain:
+            let
+              entry = config.cloudflared.${subdomain};
+            in
+            {
+              name = entry.fqdn;
+              value = "http://localhost:${toString entry.port}";
+            }
+          ) all-subdomains
         );
       };
     };
