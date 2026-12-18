@@ -29,7 +29,7 @@
       flake = false;
     };
     ovumcy-web = {
-      url = "github:ovumcy/ovumcy-web/v2.4.1";
+      url = "github:ovumcy/ovumcy-web/v2.4.1"; # Bump to 2.5.0 pending https://nixpk.gs/pr-tracker.html?pr=599489
       flake = false;
     };
     resonite-headless.url = "github:Cyberboss/resonite-headless-nix";
