@@ -77,6 +77,19 @@ in
           HTTP_PORT = 3002;
           SSH_PORT = lib.head config.services.openssh.ports;
         };
+        "git.config" = {
+          # Prevents background `git gc --auto` (triggered on pushes) from deleting unreachable objects
+          "gc.pruneExpire" = "never";
+          "gc.reflogExpire" = "never";
+          "gc.reflogExpireUnreachable" = "never";
+        };
+        "cron.git_gc_repos" = {
+          ENABLED = true;
+          RUN_AT_START = false;
+          SCHEDULE = "@every 72h";
+          TIMEOUT = "60s";
+          ARGS = "--auto --no-prune";
+        };
       };
     };
 
