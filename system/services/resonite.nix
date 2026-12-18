@@ -26,7 +26,7 @@ let
   };
   rml-joinverifier-whitelist = {
     name = "CustomJoinVerifierWhitelist";
-    src = inputs.rml-joinverifier-whitelist;
+    src = inputs.rml-joinverifier-whitelist-src;
   };
 
   quic-port-dominions-flat = 23845;
@@ -46,15 +46,13 @@ let
     name: values:
     "${
       pkgs.runCommand "copy-${name}-config-json" { } ''
-        
-        
-                        mkdir -p $out/etc
-                        cp ${
-                          jsonFormat.generate "${name}.json" {
-                            version = "1.0.0";
-                            values = values;
-                          }
-                        } $out/etc/${name}.json
+        mkdir -p $out/etc
+        cp ${
+          jsonFormat.generate "${name}.json" {
+            version = "1.0.0";
+            values = values;
+          }
+        } $out/etc/${name}.json
       ''
     }/etc/${name}.json";
 
@@ -93,28 +91,22 @@ let
 
   update-reason-file-path = config.services.resonite-dominion.update-reason-file-path;
   pre-system-update-script = pkgs.writeShellScriptBin "resonite-pre-system-update-script.sh" ''
-    
-    
-                set -uxo pipefail
-    
-                echo "Operating System Update" > "${update-reason-file-path}" 2>/dev/null || true
+    set -uxo pipefail
+
+    echo "Operating System Update" > "${update-reason-file-path}" 2>/dev/null || true
   '';
   post-system-update-script = pkgs.writeShellScriptBin "resonite-post-system-update-script.sh" ''
-    
-    
-                set -euxo pipefail
-    
-                rm -f "${update-reason-file-path}"
+    set -euxo pipefail
+
+    rm -f "${update-reason-file-path}"
   '';
   resonite-ip-update-watch-script = pkgs.writeShellScriptBin "resonite-ip-update-watch-script.sh" ''
-    
-    
-                set -uxo pipefail
-    
-                if [ ! -f "${update-reason-file-path}" ]; then
-                  echo "IP Address Reassigned" > "${update-reason-file-path}"
-                  chmod 666 "${update-reason-file-path}"
-                fi
+    set -uxo pipefail
+
+    if [ ! -f "${update-reason-file-path}" ]; then
+      echo "IP Address Reassigned" > "${update-reason-file-path}"
+      chmod 666 "${update-reason-file-path}"
+    fi
   '';
 in
 {
@@ -165,21 +157,17 @@ in
       shutdown-seconds = 600;
     };
     resonite-headless = {
-      harmony-override = pkgs.fetchurl {
-        url = "https://github.com/resonite-modding-group/ResoniteModLoader/releases/download/5.0.5/0Harmony.dll";
-        hash = "sha256-f3XW2mfF6Y8hh/h+Bte45S0NiKci9xX7HvEhkaHmiEM=";
-      };
       enable = !globals.backup-restore-safety-key;
       quic-wan-ip-file = config.wan-ip-file;
       depotdownloader-env-file = secrets.depotdownloader.path;
-      enable-rml = false;
+      enable-rml = true;
       disable-ready-notify = false;
       use-cloudflare-proxy = true;
       auto-update-interval = "5m";
       rml-mod-sources = [
-        rml-stressless-headless
+        # rml-stressless-headless
         rml-headless-tweaks
-        rml-fastsync
+        # rml-fastsync
         rml-joinverifier-whitelist
       ];
       additional-restart-triggers = secrets.credentials.restartTriggers;
