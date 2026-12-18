@@ -164,6 +164,14 @@ in
       disable-ready-notify = false;
       use-cloudflare-proxy = true;
       auto-update-interval = "5m";
+
+      # Collins System.Text.Json rewrite
+      rml-source = pkgs.fetchFromGitHub {
+        "owner" = "resonite-modding-group";
+        "repo" = "ResoniteModLoader";
+        "rev" = "6687bc96c8abe86fe9485c4e1505b715a45b2893";
+        "hash" = "sha256-N9Omhfy+PmtQyhbnucG9r8Ua3MJQ/jNGOB9tD9NXRho=";
+      };
       rml-mod-sources = [
         # rml-stressless-headless
         rml-headless-tweaks
