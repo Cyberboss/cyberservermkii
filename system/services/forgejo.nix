@@ -86,7 +86,7 @@ in
         "cron.git_gc_repos" = {
           ENABLED = true;
           RUN_AT_START = false;
-          SCHEDULE = "@every 72h";
+          SCHEDULE = "@every 168h";
           TIMEOUT = "60s";
           ARGS = "--auto --no-prune";
         };
