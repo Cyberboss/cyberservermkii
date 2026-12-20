@@ -19,6 +19,7 @@ let
     npmConfigHook = pkgs.importNpmLock.npmConfigHook;
 
     installPhase = ''
+
       runHook preInstall
       mkdir -p $out
 
@@ -34,7 +35,7 @@ pkgs.buildGoModule {
   name = "ovumcy";
   pname = "ovumcy";
 
-  vendorHash = "sha256-RJorNvLuxKGJmnj81Pcg3pOshT8In5Q7FckeTC6eLWE=";
+  vendorHash = "sha256-C5xE3O9LGh7Qv+4tTflkZmafUp8PTQa18wgTWnrsmh8=";
 
   subPackages = [ "cmd/ovumcy" ];
 

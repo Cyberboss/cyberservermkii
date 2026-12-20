@@ -1,6 +1,7 @@
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    nixpkgs-patcher.url = "github:gepbird/nixpkgs-patcher";
 
     bun2nix = {
       url = "github:nix-community/bun2nix";
@@ -29,9 +30,16 @@
       flake = false;
     };
     ovumcy-web = {
-      url = "github:ovumcy/ovumcy-web/v2.4.1"; # Bump to 2.5.0 pending https://nixpk.gs/pr-tracker.html?pr=599489
+      url = "github:ovumcy/ovumcy-web/v2.5.0";
       flake = false;
     };
+
+    # Needed for above https://nixpk.gs/pr-tracker.html?pr=599489
+    nixpkgs-patch-go-1-27-5 = {
+      url = "https://github.com/NixOS/nixpkgs/pull/599489.diff";
+      flake = false;
+    };
+
     resonite-headless.url = "github:Cyberboss/resonite-headless-nix";
     resonite-dominion.url = "github:Cyberboss/resonite-dominion";
     rml-headless-tweaks-src = {
@@ -63,7 +71,7 @@
   outputs =
     inputs@{
       self,
-      nixpkgs,
+      nixpkgs-patcher,
       ...
     }:
     {
@@ -77,10 +85,12 @@
           );
         in
         {
-          "${globals.hostName}" = nixpkgs.lib.nixosSystem {
+          "${globals.hostName}" = nixpkgs-patcher.lib.nixosSystem {
             system = "x86_64-linux";
 
-            specialArgs = { inherit inputs globals; };
+            specialArgs = inputs // {
+              inherit inputs globals;
+            };
 
             modules = [
               hardware-configuration
