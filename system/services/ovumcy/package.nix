@@ -34,7 +34,7 @@ pkgs.buildGoModule {
   name = "ovumcy";
   pname = "ovumcy";
 
-  vendorHash = "sha256-C5xE3O9LGh7Qv+4tTflkZmafUp8PTQa18wgTWnrsmh8=";
+  vendorHash = "sha256-8ze+wrthSgn9SsdTXxeriq7s4PqxyRLsk4kdOM1UFUs=";
 
   subPackages = [ "cmd/ovumcy" ];
 
