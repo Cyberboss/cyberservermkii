@@ -29,6 +29,11 @@
       url = "github:LSchallot/JellyRoller/60c111fb709689f2d27f07e474bbbdfa83708f68"; # v1.2.1
       flake = false;
     };
+    melodybridge-src = {
+      url = "github:warreth/melodybridge/ed6d0b3aa5777cb734ee499f7511b5ac5af3a2b7";
+      flake = false;
+    };
+
     ovumcy-web = {
       url = "github:ovumcy/ovumcy-web/v2.5.0";
       flake = false;

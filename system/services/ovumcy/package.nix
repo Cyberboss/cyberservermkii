@@ -19,7 +19,6 @@ let
     npmConfigHook = pkgs.importNpmLock.npmConfigHook;
 
     installPhase = ''
-
       runHook preInstall
       mkdir -p $out
 

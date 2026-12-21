@@ -18,6 +18,9 @@ in
 {
   imports = [
     ../../modules/backups
+
+    ./melodybridge
+
     ./immich.nix
     ./jellyfin.nix
     ./kavita.nix
