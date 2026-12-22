@@ -39,7 +39,7 @@ in
       database-url = "postgres://${service-name}@/${service-name}?host=/run/postgresql";
       enable-login = true;
       require-login = true;
-      enable-signup = true;
+      enable-signup = false;
       auth-file = "";
       cache-file = "";
     };
