@@ -30,7 +30,7 @@
       flake = false;
     };
     melodybridge-src = {
-      url = "github:warreth/melodybridge/ed6d0b3aa5777cb734ee499f7511b5ac5af3a2b7";
+      url = "github:warreth/melodybridge/ed6d0b3aa5777cb734ee499f7511b5ac5af3a2b7"; # v2.2.0
       flake = false;
     };
 
