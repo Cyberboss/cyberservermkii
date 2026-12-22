@@ -19,8 +19,12 @@ in
 {
   imports = [
     ../../../modules/backups
+
+    ../../../modules/cloudflared.nix
     ../../../modules/flaresolverr.nix
   ];
+
+  # cloudflared.melodybridge-auth-callback.port = port;
 
   backups.${service-name} = {
     restore-services = [ service-name ];
