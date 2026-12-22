@@ -30,7 +30,7 @@ in
     ../../../modules/yt-dlp.nix
   ];
 
-  # cloudflared.melodybridge-auth-callback.port = port;
+  cloudflared.melodybridge-auth-callback.port = port;
 
   backups.${service-name} = {
     restore-services = [ service-name ];
