@@ -33,6 +33,7 @@ let
       outputHashAlgo = "sha256";
       outputHash = "sha256-yPH5j0NTT8v07n9OftFkYfS3Y1JMxg+ryuaK5Ha6T+Q=";
 
+      dontConfigureNuget = true;
       SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
       DOTNET_NOLOGO = "1";
       DOTNET_CLI_TELEMETRY_OPTOUT = "1";
@@ -41,7 +42,7 @@ let
       buildPhase = ''
         export HOME=$(mktemp -d)
 
-        dotnet restore "${slnFile}"
+        dotnet restore "${slnFile}" --source https://api.nuget.org/v3/index.json --packages ./nuget-pkgs
         nuget-to-json ./nuget-pkgs > "$out"
       '';
 
@@ -59,14 +60,15 @@ pkgs.buildDotnetModule {
 
   nugetDeps = "${nugetDepsIfd}";
   dotnet-sdk = dotnet.sdk;
-  dotnet-runtime = dotnet.runtime;
+  dotnet-runtime = dotnet.aspnetcore;
 
-  projectFile = slnFile;
+  projectFile = "${executableProject}/${executableProject}.csproj";
 
   nativeBuildInputs = [ pkgs.makeWrapper ];
 
   postFixup = ''
     wrapProgram $out/bin/${executableProject} \
+      --add-flags "--contentRoot $out/lib/${pname}" \
       --prefix PATH : ${
         lib.makeBinPath [
           pkgs.yt-dlp

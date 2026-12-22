@@ -36,10 +36,12 @@ in
       pkgs.writeShellScriptBin "start-${service-name}.sh" ''
         set -euxo pipefail
 
-        systemctl stop ${service-name}
+        systemctl start ${service-name}
       ''
     );
   };
+
+  networking.firewall.allowedTCPPorts = [ port ];
 
   systemd.services.${service-name} = {
     description = "MelodyBridge Music Downloader & Sync Engine";
@@ -58,8 +60,8 @@ in
       Type = "simple";
       DynamicUser = true;
       SupplementaryGroups = [ globals.media-group ];
-      WorkingDirectory = state-directory;
       StateDirectory = service-name;
+      CacheDirectory = service-name;
       ExecStart = lib.getExe pkg;
       Restart = "on-failure";
       RestartSec = 5;
