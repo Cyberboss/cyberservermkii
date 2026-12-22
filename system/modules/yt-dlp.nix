@@ -16,10 +16,6 @@ let
             lib.escapeShellArgs [
               "--cookies"
               config.secrets.yt-dlp.cookies.path
-              "--replace-in-metadata"
-              "artist,album_artist,uploader,channel,creator"
-              " - Topic$"
-              ""
             ]
           )
         }
