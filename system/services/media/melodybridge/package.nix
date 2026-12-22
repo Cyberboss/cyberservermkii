@@ -15,6 +15,8 @@ let
   slnFile = "MelodyBridge.sln";
   executableProject = "MelodyBridge.Server";
 
+  qobuz-dlp = pkgs.callPackage ../../../packages/qobuz-dlp.nix { inherit lib pkgs; };
+
   nugetDepsIfd =
     let
       name = "${pname}-deps";
@@ -73,6 +75,7 @@ pkgs.buildDotnetModule {
         lib.makeBinPath [
           pkgs.yt-dlp
           pkgs.ffmpeg
+          qobuz-dlp
         ]
       }
   '';
