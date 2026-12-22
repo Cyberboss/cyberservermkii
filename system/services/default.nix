@@ -7,6 +7,7 @@
     ./bluesky.nix
     ./croc.nix
     ./forgejo.nix
+    ./ntfy-sh.nix
     ./public-keys.nix
     ./resonite.nix
     ./samba.nix
