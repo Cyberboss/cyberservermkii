@@ -2,6 +2,7 @@
   lib,
   pkgs,
   inputs,
+  yt-dlp,
   ...
 }:
 
@@ -73,7 +74,7 @@ pkgs.buildDotnetModule {
       --add-flags "--contentRoot $out/lib/${pname}" \
       --prefix PATH : ${
         lib.makeBinPath [
-          pkgs.yt-dlp
+          yt-dlp
           pkgs.ffmpeg
           qobuz-dlp
         ]

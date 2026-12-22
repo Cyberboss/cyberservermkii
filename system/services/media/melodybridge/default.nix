@@ -14,7 +14,12 @@ let
 
   state-directory = "/var/lib/${service-name}";
 
-  pkg = pkgs.callPackage ./package.nix { inherit lib pkgs inputs; };
+  yt-dlp = config.yt-dlp;
+
+  pkg = pkgs.callPackage ./package.nix {
+    inherit lib pkgs inputs;
+    yt-dlp = yt-dlp.path;
+  };
 in
 {
   imports = [
@@ -22,6 +27,7 @@ in
 
     ../../../modules/cloudflared.nix
     ../../../modules/flaresolverr.nix
+    ../../../modules/yt-dlp.nix
   ];
 
   # cloudflared.melodybridge-auth-callback.port = port;
@@ -63,7 +69,10 @@ in
     serviceConfig = {
       Type = "simple";
       DynamicUser = true;
-      SupplementaryGroups = [ globals.media-group ];
+      SupplementaryGroups = [
+        globals.media-group
+        yt-dlp.usergroup
+      ];
       StateDirectory = service-name;
       CacheDirectory = service-name;
       ExecStart = lib.getExe pkg;
