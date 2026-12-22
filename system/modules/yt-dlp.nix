@@ -10,15 +10,24 @@ let
     paths = [ pkgs.yt-dlp ];
     nativeBuildInputs = [ pkgs.makeWrapper ];
     postBuild = ''
-      wrapProgram $out/bin/yt-dlp \
-        --add-flags ${
-          lib.escapeShellArg (
-            lib.escapeShellArgs [
-              "--cookies"
-              config.secrets.yt-dlp.cookies.path
-            ]
-          )
-        }
+      rm $out/bin/yt-dlp
+      cat << 'EOF' > $out/bin/yt-dlp
+      #!${pkgs.runtimeShell}
+      set -euo pipefail
+
+      SECRET_PATH=${lib.escapeShellArg config.secrets.yt-dlp.cookies.path}
+      WRITABLE_COOKIES="$STATE_DIRECTORY/cookies.txt"
+
+      ${lib.getExe' pkgs.coreutils "mkdir"} -p "$STATE_DIRECTORY"
+
+      # Seed or refresh the writable copy if missing or if the secret was updated
+      if [ ! -e "$WRITABLE_COOKIES" ]; then
+        ${lib.getExe' pkgs.coreutils "install"} -m 600 "$SECRET_PATH" "$WRITABLE_COOKIES"
+      fi
+
+      exec ${lib.getExe pkgs.yt-dlp} --cookies "$WRITABLE_COOKIES" "$@"
+      EOF
+      chmod +x $out/bin/yt-dlp
     '';
   };
 
