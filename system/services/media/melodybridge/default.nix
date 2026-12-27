@@ -80,11 +80,22 @@ in
       RestartSec = 5;
 
       NoNewPrivileges = true;
-      ProtectSystem = "strict";
+      ProtectSystem = "full";
       ProtectHome = true;
+      PrivateTmp = true;
+      PrivateDevices = true;
+      ProtectKernelTunables = true;
+      ProtectKernelModules = true;
+      ProtectKernelLogs = true;
+      ProtectControlGroups = true;
+      ProtectClock = true;
+      ProtectHostname = true;
+      RestrictNamespaces = true;
+      RestrictRealtime = true;
+
       ReadWritePaths = [
         state-directory
-        globals.media-root
+        "${globals.media-root}/Music"
       ];
     };
   };
