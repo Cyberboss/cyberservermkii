@@ -42,7 +42,7 @@
     resonite-headless.url = "github:Cyberboss/resonite-headless-nix";
     resonite-dominion.url = "github:Cyberboss/resonite-dominion";
     rml-headless-tweaks-src = {
-      url = "github:Cyberboss/HeadlessTweaks/8393bd97d2a026f33d2198ebef36f9e10f642c92";
+      url = "github:Cyberboss/HeadlessTweaks/969539153ae4ad20d678f2328ff6285d1438d29e";
       flake = false;
     };
     rml-joinverifier-whitelist-src = {
