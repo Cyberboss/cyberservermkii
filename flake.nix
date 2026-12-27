@@ -39,12 +39,6 @@
       flake = false;
     };
 
-    # Needed for above https://nixpk.gs/pr-tracker.html?pr=599489
-    nixpkgs-patch-go-1-27-5 = {
-      url = "https://github.com/NixOS/nixpkgs/pull/599489.diff";
-      flake = false;
-    };
-
     resonite-headless.url = "github:Cyberboss/resonite-headless-nix";
     resonite-dominion.url = "github:Cyberboss/resonite-dominion";
     rml-headless-tweaks-src = {
