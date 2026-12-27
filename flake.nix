@@ -30,7 +30,7 @@
       flake = false;
     };
     melodybridge-src = {
-      url = "github:warreth/melodybridge/c5b9320358fe44cbf35f8efa1e686c83ded5b2c6"; # Personal fixes
+      url = "github:Cyberboss/melodybridge/MyStuff"; # Personal fixes
       flake = false;
     };
 
