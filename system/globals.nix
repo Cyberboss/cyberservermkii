@@ -24,4 +24,5 @@ in
   media-group = "media";
   media-root = media-root;
   immich-root = "${media-root}/Immich";
+  melodybridge-root = "${media-root}/melodybridge";
 }

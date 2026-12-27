@@ -35,6 +35,7 @@ in
   systemd.tmpfiles.rules = [
     "d ${root} 0750 root ${group} - -"
     "d ${globals.immich-root} 0770 root ${group} - -"
+    "d ${globals.melodybridge-root} 0770 root ${group} - -"
   ]
   ++ map (path: "d ${path} 0770 root ${group} - -") non-immich-media-paths;
 }

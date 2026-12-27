@@ -80,7 +80,7 @@ in
       RestartSec = 5;
 
       NoNewPrivileges = true;
-      ProtectSystem = "full";
+      ProtectSystem = "strict";
       ProtectHome = true;
       PrivateTmp = true;
       PrivateDevices = true;
@@ -95,7 +95,7 @@ in
 
       ReadWritePaths = [
         state-directory
-        "${globals.media-root}/Music"
+        globals.media-root
       ];
     };
   };
