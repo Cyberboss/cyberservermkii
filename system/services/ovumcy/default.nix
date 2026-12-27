@@ -25,6 +25,7 @@ let
     TRUSTED_PROXIES = "127.0.0.1,::1";
     DB_DRIVER = "postgres";
     DATABASE_URL = "postgres://${service-name}@/${service-name}?host=/run/postgresql";
+    CALENDAR_FEED_ENABLED = lib.boolToString true;
     CALENDAR_FEED_FENCE_PATH = fence-file-path;
     TZ = config.time.timeZone;
     REGISTRATION_MODE = "closed";

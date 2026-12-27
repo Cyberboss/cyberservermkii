@@ -35,7 +35,7 @@
     };
 
     ovumcy-web = {
-      url = "github:ovumcy/ovumcy-web/v3.0.1";
+      url = "github:ovumcy/ovumcy-web/v3.1.0";
       flake = false;
     };
 
