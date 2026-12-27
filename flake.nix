@@ -50,7 +50,7 @@
       flake = false;
     };
     rml-stressless-headless-src = {
-      url = "https://codeberg.org/Raidriar/StresslessHeadless/archive/0e2ff45d7be06559457f8707e68be6c68c09ea9d.tar.gz"; # v2.2.1
+      url = "https://codeberg.org/Raidriar/StresslessHeadless/archive/ae7728793c147211fd49be4fa5fec810aca58149.tar.gz"; # v2.2.1 + .NET 11: https://codeberg.org/Raidriar/StresslessHeadless/pulls/2
       flake = false;
     };
     rml-fastsync-src = {

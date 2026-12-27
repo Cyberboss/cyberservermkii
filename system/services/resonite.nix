@@ -13,7 +13,6 @@ let
     name = "StresslessHeadless";
     src = inputs.rml-stressless-headless-src;
     environment-statement = headless-path: "ResonitePath=${headless-path}/../";
-    dotnet = dotnet_10;
   };
   rml-headless-tweaks = {
     name = "HeadlessTweaks";
@@ -173,7 +172,7 @@ in
         "hash" = "sha256-N9Omhfy+PmtQyhbnucG9r8Ua3MJQ/jNGOB9tD9NXRho=";
       };
       rml-mod-sources = [
-        # rml-stressless-headless
+        rml-stressless-headless
         rml-headless-tweaks
         # rml-fastsync
         rml-joinverifier-whitelist
