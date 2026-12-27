@@ -21,7 +21,6 @@ let
   rml-fastsync = {
     name = "FastSync";
     src = inputs.rml-fastsync-src;
-    dotnet = dotnet_10;
   };
   rml-joinverifier-whitelist = {
     name = "CustomJoinVerifierWhitelist";
@@ -174,7 +173,7 @@ in
       rml-mod-sources = [
         rml-stressless-headless
         rml-headless-tweaks
-        # rml-fastsync
+        rml-fastsync
         rml-joinverifier-whitelist
       ];
       additional-restart-triggers = secrets.credentials.restartTriggers;

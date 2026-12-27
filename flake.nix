@@ -54,7 +54,7 @@
       flake = false;
     };
     rml-fastsync-src = {
-      url = "https://codeberg.org/Raidriar/FastSync/archive/9a07613532e8cab160af04b31880f5d927988f57.tar.gz"; # v1.1.0
+      url = "https://codeberg.org/Raidriar/FastSync/archive/86286d05da03bb945791d724b78302a53c4aa92b.tar.gz"; # v1.1.0 + .NET 11: https://codeberg.org/Raidriar/FastSync/pulls/1
       flake = false;
     };
     sops-nix = {
