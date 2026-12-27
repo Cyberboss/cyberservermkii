@@ -49,6 +49,10 @@
       url = "github:Cyberboss/CustomJoinVerifierWhitelist/v1.1.2";
       flake = false;
     };
+    rml-justletitgo-src = {
+      url = "https://forge.moldy.gift/Baplar/Resonite.JustLetItGo/archive/636494db0af10e295dd37816081dfd11407402e8.tar.gz"; # v1.6.0
+      flake = false;
+    };
     rml-stressless-headless-src = {
       url = "https://codeberg.org/Raidriar/StresslessHeadless/archive/ae7728793c147211fd49be4fa5fec810aca58149.tar.gz"; # v2.2.1 + .NET 11: https://codeberg.org/Raidriar/StresslessHeadless/pulls/2
       flake = false;

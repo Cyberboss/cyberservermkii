@@ -26,6 +26,10 @@ let
     name = "CustomJoinVerifierWhitelist";
     src = inputs.rml-joinverifier-whitelist-src;
   };
+  rml-justletitgo = {
+    name = "JustLetItGo";
+    src = inputs.rml-justletitgo-src;
+  };
 
   quic-port-dominions-flat = 23845;
   quic-port-outcast = 23846;
@@ -175,6 +179,7 @@ in
         rml-headless-tweaks
         rml-fastsync
         rml-joinverifier-whitelist
+        rml-justletitgo
       ];
       additional-restart-triggers = secrets.credentials.restartTriggers;
       rml-configs = [
