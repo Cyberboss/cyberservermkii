@@ -18,7 +18,7 @@
     };
     flake-utils.url = "github:numtide/flake-utils";
     gitea-mirror = {
-      url = "github:RayLabsHQ/gitea-mirror/cbb88a77304de1cc28359a2470a29c2a66652f1c"; # v3.84.1
+      url = "github:RayLabsHQ/gitea-mirror/v3.102.0";
       inputs = {
         nixpkgs.follows = "nixpkgs";
         bun2nix.follows = "bun2nix";
