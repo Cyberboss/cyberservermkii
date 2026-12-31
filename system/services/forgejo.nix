@@ -125,7 +125,10 @@ in
         serviceConfig.SupplementaryGroups = group-name;
         restartTriggers = config.secrets.forgejo-runner.restartTriggers;
       };
-      gitea-mirror.restartTriggers = config.secrets.gitea-mirror.restartTriggers;
+      gitea-mirror = {
+        restartTriggers = config.secrets.gitea-mirror.restartTriggers;
+        path = [ pkgs.git ];
+      };
     };
     timers.forgejo-dump.wantedBy = lib.mkForce [ ];
   };
