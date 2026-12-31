@@ -56,12 +56,6 @@ in
         type = "postgres";
       };
 
-      dump = {
-        enable = true;
-        type = "tar";
-        file = "forgejo.dmp --skip-log"; # psycho argument injection
-      };
-
       lfs.enable = true;
 
       settings = {
@@ -140,19 +134,20 @@ in
     forgejo = {
       restore-services = [ "forgejo" ];
       pre = lib.getExe (
-        pkgs.writeShellScriptBin "backup-forgejo.sh" ''
+        pkgs.writeShellScriptBin "stop-forgejo.sh" ''
           set -euxo pipefail
 
-          ${delete-forgejo-backups}
-
-          systemctl start forgejo-dump
-          ${lib.getExe pkgs.gnutar} -xf ${backup-location}/forgejo.dmp.tar -C ${backup-location}
-          rm ${backup-location}/forgejo.dmp.tar
-          rm ${backup-location}/forgejo-db.sql
+          systemctl stop forgejo
         ''
       );
-      paths = [ backup-location ];
-      post = delete-forgejo-backups;
+      paths = [ config.services.forgejo.stateDir ];
+      post = lib.getExe (
+        pkgs.writeShellScriptBin "start-forgejo.sh" ''
+          set -euxo pipefail
+
+          systemctl start forgejo
+        ''
+      );
     };
     gitea-mirror = lib.mkIf mirror-enabled {
       restore-services = [ "gitea-mirror" ];
