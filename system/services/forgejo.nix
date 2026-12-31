@@ -78,12 +78,12 @@ in
           "gc.reflogExpireUnreachable" = "never";
         };
         "git.timeout" = {
-          DEFAULT = 3600;
-          MIGRATE = 7200;
-          MIRROR = 3600;
-          CLONE = 3600;
-          PULL = 3600;
-          GC = 1800;
+          DEFAULT = 36000;
+          MIGRATE = 72000;
+          MIRROR = 36000;
+          CLONE = 36000;
+          PULL = 36000;
+          GC = 18000;
         };
         "cron.git_gc_repos" = {
           ENABLED = true;
