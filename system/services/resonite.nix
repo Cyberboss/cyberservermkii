@@ -238,8 +238,14 @@ in
               Water = "Builder";
               Zandario = "Builder";
             };
-            autoInviteUsernames = [ ];
-            inviteRequestHandlerUsernames = [ "Dominion" ];
+            autoInviteUsernames = [
+              "Charizmare"
+              "Dominion"
+            ];
+            inviteRequestHandlerUsernames = [
+              "Charizmare"
+              "Dominion"
+            ];
             autoInviteMessage = "Astral connection re-established.";
             idleRestartInterval = 14400;
             awayKickMinutes = away-kick-minutes;
