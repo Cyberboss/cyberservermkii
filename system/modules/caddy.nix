@@ -8,5 +8,5 @@
     group = config.services.caddy.group;
   };
 
-  systemd.services.caddy.serviceConfig.EnvironmentFile = config.secrets.caddy.environment;
+  systemd.services.caddy.serviceConfig.EnvironmentFile = config.secrets.caddy.environment.path;
 }
