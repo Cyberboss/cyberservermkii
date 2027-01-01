@@ -5,9 +5,9 @@
     inputs@{ self, remote, ... }:
     let
       hardware-configuration = ./hardware-configuration.nix;
-      backup-restore-configuration = ./backup-restore-configuration.nix;
+      local-globals = ./local-globals.nix;
     in
     {
-      nixosConfigurations = (remote.build-system hardware-configuration backup-restore-configuration);
+      nixosConfigurations = (remote.build-system hardware-configuration local-globals);
     };
 }

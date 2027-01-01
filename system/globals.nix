@@ -1,18 +1,17 @@
-{ backup-restore-configuration }:
+{ local-globals }:
 let
   media-root = "/media";
-  backup-restore-safety-key = (import backup-restore-configuration).backup-restore-safety-key;
   ## CONTEXT DEPENDENT
-  hostName = "cyberservermkii";
+  realHostName = "cyberservermkii";
+  hostName =
+    if local-globals.backup-restore-safety-key then "${realHostName}-BACKUPRESTORE" else realHostName;
 in
 {
-  hostName = if backup-restore-safety-key then "${hostName}-BACKUPRESTORE" else hostName;
-  tld = "dextraspace.net";
+  hostName = hostName;
+
   subnet-16 = "192.168";
   backup-restore-subnet-16 = "172.27";
   ## END CONTEXT DEPENDENT
-
-  backup-restore-safety-key = backup-restore-safety-key;
 
   use-lix = true;
 
@@ -26,3 +25,4 @@ in
   immich-root = "${media-root}/Immich";
   melodybridge-root = "${media-root}/melodybridge";
 }
+// local-globals

@@ -79,11 +79,11 @@
     }:
     {
       build-system =
-        hardware-configuration: backup-restore-configuration:
+        hardware-configuration: local-globals:
         let
           globals = (
             import ./system/globals.nix {
-              inherit backup-restore-configuration;
+              local-globals = import local-globals;
             }
           );
         in
