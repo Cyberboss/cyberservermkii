@@ -9,6 +9,7 @@
     ./forgejo.nix
     ./ntfy-sh.nix
     ./public-keys.nix
+    ./pullbox.nix
     ./resonite.nix
     ./samba.nix
     ./ssh.nix
